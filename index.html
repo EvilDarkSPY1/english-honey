@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vocab Party: Fun English Quiz!</title>
+    
+    <!-- Google Fonts: Quicksand for a cute, bubbly look -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tone.js for Sound Effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    
+    <!-- Canvas Confetti for Celebration Effects -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Quicksand', 'Sarabun', 'sans-serif'],
+                    },
+                    colors: {
+                        candyPink: '#FF9A9E',
+                        candyBlue: '#A1C4FD',
+                        candyYellow: '#FDFBFB',
+                        candyPurple: '#E2D1F9',
+                        glassWhite: 'rgba(255, 255, 255, 0.6)',
+                        glassBorder: 'rgba(255, 255, 255, 0.4)',
+                        textDark: '#4A4A4A',
+                        textMuted: '#7A7A7A',
+                        success: '#A8E6CF',
+                        error: '#FF8B94'
+                    },
+                    boxShadow: {
+                        'glass': '0 8px 32px 0 rgba(31, 38, 135, 0.1)',
+                        '3d': '0 6px 0 0 #d1d5db',
+                        '3d-hover': '0 4px 0 0 #d1d5db',
+                        '3d-active': '0 0px 0 0 #d1d5db',
+                        '3d-pink': '0 6px 0 0 #FF6B6B',
+                        '3d-pink-active': '0 0px 0 0 #FF6B6B',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Animated Gradient Background */
+        body {
+            background: linear-gradient(-45deg, #ff9a9e, #fecfef, #a1c4fd, #c2e9fb);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            overflow-x: hidden;
+        }
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glassmorphism utility */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+        }
+
+        /* 3D Button Effects */
+        .btn-3d {
+            transition: all 0.1s ease;
+        }
+        .btn-3d:active {
+            transform: translateY(6px);
+            box-shadow: 0 0px 0 0 transparent;
+        }
+
+        /* Animations */
+        .bounce-in {
+            animation: bounceIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+        @keyframes bounceIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px) rotate(-2deg); }
+            50% { transform: translateX(8px) rotate(2deg); }
+            75% { transform: translateX(-8px) rotate(-2deg); }
+        }
+
+        .pulse-combo {
+            animation: pulseCombo 1s infinite;
+        }
+        @keyframes pulseCombo {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); color: #FF6B6B; }
+            100% { transform: scale(1); }
+        }
+
+        /* Flip Cards */
+        .flip-card { 
+            background-color: transparent;
+            perspective: 1000px; 
+        }
+        .card-inner { 
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+        .flip-card:hover .card-inner { transform: translateY(-5px); }
+        .flip-card.flipped .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 1.5rem;
+            top: 0;
+            left: 0;
+        }
+        .card-back {
+            transform: rotateY(180deg);
+        }
+        
+        /* Floating background shapes */
+        .shape {
+            position: absolute;
+            filter: blur(40px);
+            z-index: -1;
+            opacity: 0.6;
+            animation: floatShape 10s infinite alternate ease-in-out;
+        }
+        @keyframes floatShape {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(-50px) scale(1.2); }
+        }
+    </style>
+</head>
+
+<body class="text-textDark font-sans antialiased min-h-screen flex flex-col items-center py-6 px-4 sm:px-6 lg:px-8 relative">
+
+    <!-- Decorative Blur Shapes -->
+    <div class="shape bg-candyPink w-64 h-64 rounded-full top-10 left-10"></div>
+    <div class="shape bg-candyBlue w-80 h-80 rounded-full bottom-10 right-10" style="animation-delay: -5s;"></div>
+    <div class="shape bg-candyPurple w-72 h-72 rounded-full top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2"></div>
+
+    <!-- START SCREEN (To initialize Tone.js on user gesture) -->
+    <div id="start-screen" class="fixed inset-0 z-50 flex items-center justify-center bg-white/30 backdrop-blur-md">
+        <div class="glass-panel p-10 rounded-3xl text-center max-w-sm bounce-in border-2 border-white">
+            <div class="text-6xl mb-4 animate-bounce">🎈</div>
+            <h1 class="text-3xl font-bold text-pink-500 mb-2">Ready?</h1>
+            <p class="text-textMuted mb-6 font-medium">พร้อมที่จะทดสอบคำศัพท์กันหรือยัง?</p>
+            <button onclick="startApp()" class="btn-3d w-full py-4 rounded-2xl bg-gradient-to-r from-pink-400 to-purple-400 text-white font-bold text-xl shadow-3d-pink hover:from-pink-500 hover:to-purple-500">
+                Let's Go! ✨
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN APP CONTAINER -->
+    <div id="app-container" class="max-w-4xl w-full hidden z-10">
+        
+        <!-- Header Section -->
+        <header class="text-center mb-8 pt-4">
+            <h1 class="text-4xl md:text-5xl font-bold mb-3 text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-violet-500 drop-shadow-sm">
+                Vocabulary Party 🎉
+            </h1>
+            <p class="text-textDark font-medium text-lg bg-white/40 inline-block px-4 py-1 rounded-full backdrop-blur-sm">อัปสกิลภาษาอังกฤษ</p>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <div class="flex justify-center space-x-4 mb-8">
+            <button id="btn-review" class="btn-3d px-8 py-3 rounded-2xl bg-white shadow-3d text-pink-500 font-bold border-2 border-pink-100 transition-colors" onclick="switchTab('review')">
+                📚 ทบทวนคำศัพท์
+            </button>
+            <button id="btn-quiz" class="btn-3d px-8 py-3 rounded-2xl bg-pink-100 shadow-3d text-textMuted font-bold border-2 border-transparent transition-colors" onclick="switchTab('quiz')">
+                🎮 เข้าสู่โหมดเกม
+            </button>
+        </div>
+
+        <!-- Section 1: Vocabulary Review (Flip Cards) -->
+        <section id="section-review" class="bounce-in">
+            <div class="mb-6 text-center">
+                <p class="text-textDark font-medium bg-white/50 inline-block px-4 py-2 rounded-xl backdrop-blur-sm">
+                    ✨ แตะที่การ์ดเพื่อดูความหมายและตัวอย่างประโยคเลย!
+                </p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6" id="flashcard-container">
+                <!-- Flashcards injected by JS -->
+            </div>
+        </section>
+
+        <!-- Section 2: Quiz Application -->
+        <section id="section-quiz" class="hidden">
+            <div class="glass-panel rounded-3xl p-6 md:p-10 border-2 border-white relative overflow-hidden">
+                
+                <!-- Confetti Canvas for this box -->
+                <canvas id="quiz-confetti" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+
+                <!-- Top Bar: Progress & Combo -->
+                <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                    <div class="w-full md:w-2/3 bg-white/60 rounded-full h-4 p-1 shadow-inner relative">
+                        <div id="progress-bar" class="bg-gradient-to-r from-green-300 to-blue-400 h-full rounded-full transition-all duration-500 shadow-sm" style="width: 5%"></div>
+                        <!-- Running Emoji -->
+                        <div id="progress-emoji" class="absolute top-1/2 -translate-y-1/2 transition-all duration-500 text-xl" style="left: 5%;">🏃‍♀️</div>
+                    </div>
+                    <div class="flex items-center gap-3 w-full md:w-auto justify-between md:justify-end">
+                        <span id="difficulty-badge" class="px-3 py-1.5 rounded-xl text-sm font-bold bg-green-100 text-green-700 shadow-sm">Level: Easy 🌱</span>
+                        <div id="combo-badge" class="hidden px-3 py-1.5 rounded-xl text-sm font-bold bg-orange-100 text-orange-600 shadow-sm border border-orange-200">
+                            🔥 Combo x<span id="combo-count">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center text-textMuted font-medium mb-6">
+                    <span id="question-counter">Question 1 of 20</span>
+                </div>
+
+                <!-- Question Area -->
+                <div id="question-area" class="mb-8 p-6 bg-white/80 rounded-2xl shadow-sm border border-white relative">
+                    <div class="absolute -top-4 -left-4 text-4xl transform -rotate-12">🤔</div>
+                    <p id="question-text" class="text-xl md:text-2xl font-semibold leading-relaxed text-center text-gray-800"></p>
+                </div>
+
+                <!-- Options Area -->
+                <div id="options-area" class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-8">
+                    <!-- Options injected here -->
+                </div>
+
+                <!-- Feedback Modal / Area -->
+                <div id="feedback-area" class="hidden rounded-2xl p-6 mb-2 border-2 text-center transition-all duration-300 transform translate-y-4 opacity-0">
+                    <div class="text-5xl mb-2" id="feedback-emoji">✅</div>
+                    <h4 id="feedback-title" class="font-bold text-2xl mb-2"></h4>
+                    <p id="feedback-explanation" class="text-lg leading-relaxed mb-6 font-medium bg-white/50 p-4 rounded-xl inline-block"></p>
+                    <div>
+                        <button id="next-btn" class="btn-3d px-10 py-3 bg-gradient-to-r from-blue-400 to-indigo-400 text-white rounded-xl shadow-3d hover:from-blue-500 hover:to-indigo-500 font-bold text-lg">
+                            ลุยข้อต่อไปเลย! 🚀
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Result Screen -->
+        <section id="result-screen" class="hidden bounce-in">
+            <div class="glass-panel rounded-3xl p-10 text-center border-2 border-white relative overflow-hidden">
+                <canvas id="result-confetti" class="absolute inset-0 w-full h-full pointer-events-none z-10"></canvas>
+                
+                <h2 class="text-3xl font-bold text-pink-500 mb-2">Complete! 🎊</h2>
+                <p class="text-lg font-medium text-textDark mb-6">มาดูผลคะแนนกัน</p>
+                
+                <div class="relative inline-block mb-8">
+                    <div class="w-48 h-48 rounded-full bg-white flex flex-col items-center justify-center shadow-xl border-4 border-pink-200 z-20 relative">
+                        <span class="text-6xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-500 to-pink-500" id="final-score">0</span>
+                        <span class="text-xl font-bold text-gray-400">/ 20</span>
+                    </div>
+                    <!-- Grade Badge -->
+                    <div id="grade-badge" class="absolute -bottom-4 -right-4 w-16 h-16 rounded-full bg-yellow-400 flex items-center justify-center text-3xl font-bold text-white shadow-lg border-4 border-white transform rotate-12 z-30">
+                        A
+                    </div>
+                </div>
+
+                <div class="bg-white/60 p-6 rounded-2xl mb-8 border border-white">
+                    <p id="result-message" class="text-xl font-semibold text-gray-700 leading-relaxed"></p>
+                </div>
+                
+                <button onclick="restartQuiz()" class="btn-3d px-10 py-4 bg-gradient-to-r from-green-400 to-teal-400 text-white rounded-2xl shadow-3d hover:from-green-500 hover:to-teal-500 font-bold text-xl inline-flex items-center gap-2">
+                    <span>🔄</span> เล่นอีกรอบ!
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <script>
+        // --- Data: Vocabulary (Enhanced with Emojis) ---
+        const vocabList = [
+            { word: 'Blissful', emoji: '🥰', meaning: 'มีความสุขอย่างยิ่ง, เปี่ยมไปด้วยความสุข', example: 'They had a blissful holiday by the sea.' },
+            { word: 'Momentous', emoji: '🌍', meaning: 'สำคัญอย่างยิ่ง, มีผลกระทบสำคัญต่ออนาคต', example: 'Graduation is a momentous occasion in a student\'s life.' },
+            { word: 'Solemn', emoji: '🤫', meaning: 'เคร่งขรึม, จริงจัง, เป็นทางการ', example: 'He made a solemn promise to protect his family.' },
+            { word: 'Traumatic', emoji: '💔', meaning: 'ที่สะเทือนใจอย่างรุนแรง, ที่ทำให้บอบช้ำทางจิตใจ', example: 'Losing his home in the fire was a traumatic experience.' },
+            { word: 'Prestigious', emoji: '🏆', meaning: 'มีเกียรติ, เป็นที่เคารพยกย่อง, มีชื่อเสียง', example: 'She won a scholarship to a prestigious university.' },
+            { word: 'Intimate', emoji: '🥂', meaning: 'ใกล้ชิด, สนิทสนม, เป็นส่วนตัว', example: 'We had an intimate dinner with a few close friends.' },
+            { word: 'Exclusive', emoji: '💎', meaning: 'พิเศษ, เฉพาะกลุ่ม, ไม่รวมผู้อื่น', example: 'This club offers exclusive benefits to its members.' },
+            { word: 'Typical', emoji: '☕', meaning: 'เป็นแบบฉบับ, ตามปกติ, ทั่วไป', example: 'It was a typical rainy afternoon in London.' },
+            { word: 'Mundane', emoji: '🥱', meaning: 'ธรรมดา, น่าเบื่อ, ซ้ำซาก', example: 'I found the mundane tasks of the job utterly boring.' }
+        ];
+
+        // --- Data: Quiz (20 Questions - Same logical structure) ---
+        const quizData = [
+            // Easy
+            { difficulty: 'Easy', question: 'The newly married couple looked completely ______ as they walked out of the church.', options: ['mundane', 'traumatic', 'blissful', 'typical'], correct: 'blissful', explanation: 'ประโยคกล่าวถึงคู่แต่งงานใหม่ที่เพิ่งเดินออกจากโบสถ์ บริบทชี้ให้เห็นชัดเจนถึง "ความสุขอย่างยิ่ง" (Blissful)' },
+            { difficulty: 'Easy', question: 'Doing the laundry and washing the dishes are ______ chores that must be done every week.', options: ['momentous', 'mundane', 'exclusive', 'prestigious'], correct: 'mundane', explanation: 'การซักผ้าและล้างจานคืองานบ้าน บริบทสื่อถึงงานที่ "ธรรมดา ซ้ำซากจำเจน่าเบื่อ" (Mundane)' },
+            { difficulty: 'Easy', question: 'We had an ______ dinner at a quiet little restaurant, just the two of us.', options: ['intimate', 'traumatic', 'typical', 'solemn'], correct: 'intimate', explanation: 'คีย์เวิร์ด "just the two of us" (แค่เราสองคน) และร้านอาหารเงียบๆ บ่งบอกถึงบรรยากาศที่ "ใกล้ชิด เป็นส่วนตัว" (Intimate)' },
+            { difficulty: 'Easy', question: 'Getting accepted into a ______ university like Harvard is a dream for many students.', options: ['typical', 'mundane', 'prestigious', 'solemn'], correct: 'prestigious', explanation: 'การได้รับการตอบรับจากมหาวิทยาลัยระดับ Harvard สื่อถึงสถาบันที่ "มีเกียรติและได้รับการยกย่องสูง" (Prestigious)' },
+            { difficulty: 'Easy', question: 'The soldiers stood in a ______ silence during the memorial service for the fallen heroes.', options: ['blissful', 'solemn', 'typical', 'exclusive'], correct: 'solemn', explanation: 'พิธีรำลึกถึงทหารที่เสียชีวิต (memorial service) ต้องการความสงบที่ "เคร่งขรึม จริงจัง และให้ความเคารพ" (Solemn)' },
+            // Medium
+            { difficulty: 'Medium', question: 'Signing the peace treaty was a truly ______ occasion that would change the history of the continent forever.', options: ['momentous', 'mundane', 'intimate', 'typical'], correct: 'momentous', explanation: 'การลงนามสนธิสัญญาสันติภาพที่จะเปลี่ยนประวัติศาสตร์ ถือเป็นเหตุการณ์ที่ "สำคัญอย่างยิ่งและมีผลต่ออนาคต" (Momentous)' },
+            { difficulty: 'Medium', question: 'The club has a strict door policy and an ______ membership list; only the wealthiest individuals are allowed inside.', options: ['typical', 'solemn', 'exclusive', 'blissful'], correct: 'exclusive', explanation: 'นโยบายที่เข้มงวดและอนุญาตเฉพาะผู้ที่ร่ำรวย บ่งบอกถึงการจำกัดสิทธิ์ให้ "เฉพาะกลุ่มหรือพิเศษสุดๆ" (Exclusive)' },
+            { difficulty: 'Medium', question: 'Witnessing the severe accident at such a young age was a deeply ______ experience that required years of therapy to overcome.', options: ['typical', 'traumatic', 'prestigious', 'momentous'], correct: 'traumatic', explanation: 'การเห็นอุบัติเหตุรุนแรงจนต้องรับการบำบัด ชี้ให้เห็นว่าเป็นประสบการณ์ที่ "สะเทือนใจอย่างรุนแรง" (Traumatic)' },
+            { difficulty: 'Medium', question: 'It was a ______ Monday morning for John: the alarm clock didn\'t ring, he spilled his coffee, and the traffic was terrible.', options: ['typical', 'blissful', 'intimate', 'prestigious'], correct: 'typical', explanation: 'บริบทอธิบายถึงความโชคร้ายในเช้าวันจันทร์ ซึ่งมักจะเกิดขึ้นเป็น "เรื่องปกติหรือตามแบบฉบับมนุษย์เงินเดือน" (Typical)' },
+            { difficulty: 'Medium', question: 'After weeks of stressful exams, lying on the warm beach with no responsibilities felt entirely ______.', options: ['traumatic', 'solemn', 'blissful', 'mundane'], correct: 'blissful', explanation: 'การได้พักผ่อนบนชายหาดโดยไม่มีภาระหน้าที่หลังจากสอบเสร็จ ให้ความรู้สึกที่ "เปี่ยมไปด้วยความสุขสุดๆ" (Blissful)' },
+            { difficulty: 'Medium', question: 'He grew tired of the ______ routine of his office job, where every day consisted of answering the same emails and filing identical reports.', options: ['exclusive', 'mundane', 'momentous', 'intimate'], correct: 'mundane', explanation: 'คีย์เวิร์ด "answering the same emails" บ่งบอกถึงกิจวัตรที่ "น่าเบื่อหน่าย ซ้ำซากจำเจ" (Mundane)' },
+            { difficulty: 'Medium', question: 'The judge\'s expression remained perfectly ______ as he read the final verdict to the silent courtroom.', options: ['solemn', 'typical', 'blissful', 'prestigious'], correct: 'solemn', explanation: 'การอ่านคำพิพากษาของศาลในห้องที่เงียบสงบ ผู้พิพากษาจะมีสีหน้าที่ "เคร่งขรึมและจริงจัง" (Solemn)' },
+            // Hard
+            { difficulty: 'Hard', question: 'Despite his humble beginnings, the young scientist\'s groundbreaking research earned him a position at the most ______ research institute in the country, a place renowned globally for its Nobel laureates.', options: ['mundane', 'intimate', 'prestigious', 'typical'], correct: 'prestigious', explanation: 'วลี "renowned globally for its Nobel laureates" (มีชื่อเสียงระดับโลกจากผู้ได้รับรางวัลโนเบล) เป็นตัวบ่งชี้สถานที่ที่ "มีเกียรติและได้รับการยกย่องสูงสุด" (Prestigious)' },
+            { difficulty: 'Hard', question: 'The discovery of the new exoplanet was heralded by the scientific community as a highly ______ event, one that fundamentally shifted our understanding of habitable zones in the galaxy.', options: ['momentous', 'typical', 'exclusive', 'solemn'], correct: 'momentous', explanation: 'การค้นพบที่เปลี่ยนความเข้าใจพื้นฐานทางวิทยาศาสตร์ ถือเป็นเหตุการณ์ที่ "มีความสำคัญอย่างยิ่งยวดต่อประวัติศาสตร์" (Momentous)' },
+            { difficulty: 'Hard', question: 'The luxury brand intentionally restricts its production volume, ensuring that its handcrafted leather goods retain an ______ appeal that mass-market competitors simply cannot replicate.', options: ['typical', 'intimate', 'exclusive', 'traumatic'], correct: 'exclusive', explanation: 'การจำกัดการผลิตเพื่อไม่ให้ซ้ำกับตลาดทั่วไป เป็นกลยุทธ์เพื่อรักษาภาพลักษณ์ความ "พิเศษและเฉพาะกลุ่มวีไอพี" (Exclusive)' },
+            { difficulty: 'Hard', question: 'The sudden collapse of the financial markets proved to be a profoundly ______ event for the aging investors, entirely erasing the retirement funds they had spent a lifetime building.', options: ['blissful', 'traumatic', 'mundane', 'prestigious'], correct: 'traumatic', explanation: 'เหตุการณ์ที่ทำให้สูญเสียเงินเกษียณทั้งหมดที่สะสมมาทั้งชีวิต ถือเป็นสิ่งที่ "สร้างความบอบช้ำและสะเทือนใจอย่างแสนสาหัส" (Traumatic)' },
+            { difficulty: 'Hard', question: 'Rather than hosting a grandiose gala with hundreds of superficial acquaintances, the CEO opted for an ______ gathering at her private estate, inviting only her most trusted advisors.', options: ['typical', 'intimate', 'solemn', 'momentous'], correct: 'intimate', explanation: 'การเลือกจัดงานกับที่ปรึกษาที่ไว้ใจที่สุดที่บ้านพักส่วนตัว แทนงานกาล่าใหญ่โต บ่งบอกถึงลักษณะงานที่ "เป็นส่วนตัวและใกล้ชิดกันมาก" (Intimate)' },
+            { difficulty: 'Hard', question: 'The architecture of the suburban neighborhood was entirely ______ of the post-war housing boom, characterized by identical facades, small manicured lawns, and a predictable grid layout.', options: ['momentous', 'exclusive', 'typical', 'blissful'], correct: 'typical', explanation: 'สถาปัตยกรรมที่มีหน้าตาเหมือนๆ กันและคาดเดาได้ เป็นการแสดงให้เห็นถึงความ "เป็นแบบฉบับหรือพบได้ทั่วไป" (Typical) ของยุคสมัยนั้น' },
+            { difficulty: 'Hard', question: 'As the grand doors of the cathedral closed, the lively chatter of the tourists immediately ceased, replaced by a ______ atmosphere appropriate for a site of ancient reverence and reflection.', options: ['mundane', 'solemn', 'prestigious', 'typical'], correct: 'solemn', explanation: 'บรรยากาศในมหาวิหารเก่าแก่ที่ทุกคนหยุดพูดคุยและสำรวม บ่งบอกถึงความ "เคร่งขรึม สงบและเป็นทางการ" (Solemn)' },
+            { difficulty: 'Hard', question: 'While the protagonist\'s adventures in the fantasy novel were thrilling, the author dedicated an excessive number of pages to describing the ______ details of medieval farming techniques, which severely slowed the pacing of the narrative.', options: ['momentous', 'exclusive', 'mundane', 'blissful'], correct: 'mundane', explanation: 'การอธิบายรายละเอียดเทคนิคทำฟาร์มจนเรื่องดำเนินช้าลง แสดงให้เห็นว่าเป็นรายละเอียดที่ "ธรรมดา ซ้ำซาก และน่าเบื่อ" (Mundane) เมื่อเทียบกับการผจญภัย' }
+        ];
+
+        // --- STREAMING_CHUNK:State Variables & Audio Setup ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let combo = 0;
+        let answered = false;
+        
+        // Audio Synthesis (Tone.js)
+        let synth, membraneSynth;
+
+        function initAudio() {
+            if (!synth) {
+                synth = new Tone.PolySynth(Tone.Synth, {
+                    oscillator: { type: "sine" },
+                    envelope: { attack: 0.01, decay: 0.1, sustain: 0.1, release: 1 }
+                }).toDestination();
+                synth.volume.value = -10;
+
+                membraneSynth = new Tone.MembraneSynth().toDestination();
+                membraneSynth.volume.value = -15;
+            }
+        }
+
+        const soundEffects = {
+            click: () => { if(synth) synth.triggerAttackRelease(["C5"], "32n"); },
+            pop: () => { if(synth) synth.triggerAttackRelease(["G5"], "16n"); },
+            correct: () => { 
+                if(synth) {
+                    const now = Tone.now();
+                    synth.triggerAttackRelease("C5", "8n", now);
+                    synth.triggerAttackRelease("E5", "8n", now + 0.1);
+                    synth.triggerAttackRelease("G5", "8n", now + 0.2);
+                    synth.triggerAttackRelease("C6", "4n", now + 0.3);
+                }
+            },
+            wrong: () => {
+                if(membraneSynth) {
+                    membraneSynth.triggerAttackRelease("C2", "8n");
+                    setTimeout(() => membraneSynth.triggerAttackRelease("G1", "4n"), 150);
+                }
+            },
+            win: () => {
+                if(synth) {
+                    const now = Tone.now();
+                    const notes = ["C5", "E5", "G5", "A5", "C6", "E6", "G6"];
+                    notes.forEach((note, i) => {
+                        synth.triggerAttackRelease(note, "16n", now + (i * 0.1));
+                    });
+                    synth.triggerAttackRelease(["C5", "E5", "G5", "C6"], "2n", now + 0.8);
+                }
+            }
+        };
+
+        // --- STREAMING_CHUNK:App Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderFlashcards();
+            document.getElementById('next-btn').addEventListener('click', () => {
+                soundEffects.click();
+                nextQuestion();
+            });
+        });
+
+        function startApp() {
+            Tone.start().then(() => {
+                initAudio();
+                soundEffects.win(); // Play a nice intro chord
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('app-container').classList.remove('hidden');
+                document.getElementById('app-container').classList.add('bounce-in');
+            });
+        }
+
+        // --- STREAMING_CHUNK:Tab Logic & Flashcards ---
+        function switchTab(tab) {
+            soundEffects.pop();
+            const btnReview = document.getElementById('btn-review');
+            const btnQuiz = document.getElementById('btn-quiz');
+            const secReview = document.getElementById('section-review');
+            const secQuiz = document.getElementById('section-quiz');
+            const resultScreen = document.getElementById('result-screen');
+
+            // Reset tabs UI
+            btnReview.className = 'btn-3d px-8 py-3 rounded-2xl shadow-3d text-textMuted font-bold border-2 border-transparent transition-colors bg-pink-100 hover:bg-pink-200';
+            btnQuiz.className = 'btn-3d px-8 py-3 rounded-2xl shadow-3d text-textMuted font-bold border-2 border-transparent transition-colors bg-pink-100 hover:bg-pink-200';
+
+            if (tab === 'review') {
+                btnReview.className = 'btn-3d px-8 py-3 rounded-2xl bg-white shadow-3d text-pink-500 font-bold border-2 border-pink-200 transition-colors z-10';
+                secReview.classList.remove('hidden');
+                secReview.classList.add('bounce-in');
+                secQuiz.classList.add('hidden');
+                resultScreen.classList.add('hidden');
+            } else {
+                btnQuiz.className = 'btn-3d px-8 py-3 rounded-2xl bg-white shadow-3d text-blue-500 font-bold border-2 border-blue-200 transition-colors z-10';
+                secReview.classList.add('hidden');
+                secQuiz.classList.remove('hidden');
+                secQuiz.classList.add('bounce-in');
+                if(currentQuestionIndex === 0 && score === 0) {
+                    initQuiz();
+                }
+            }
+        }
+
+        function renderFlashcards() {
+            const container = document.getElementById('flashcard-container');
+            container.innerHTML = '';
+            vocabList.forEach((item, index) => {
+                const colors = ['from-pink-100 to-rose-100', 'from-blue-100 to-cyan-100', 'from-purple-100 to-fuchsia-100', 'from-green-100 to-emerald-100', 'from-yellow-100 to-amber-100'];
+                const bgGrad = colors[index % colors.length];
+                
+                const cardHtml = `
+                    <div class="flip-card cursor-pointer h-56" onclick="handleCardClick(this)">
+                        <div class="card-inner">
+                            <!-- Front -->
+                            <div class="card-front bg-white shadow-glass border-2 border-white flex flex-col items-center justify-center p-4">
+                                <span class="text-5xl mb-3 animate-bounce" style="animation-duration: ${2 + Math.random()}s">${item.emoji}</span>
+                                <h3 class="text-2xl font-bold text-textDark">${item.word}</h3>
+                            </div>
+                            <!-- Back -->
+                            <div class="card-back bg-gradient-to-br ${bgGrad} shadow-glass border-2 border-white p-6 flex flex-col justify-center items-center text-center">
+                                <p class="text-base font-bold text-gray-800 mb-3 bg-white/60 px-3 py-1 rounded-lg">${item.meaning}</p>
+                                <p class="text-sm text-gray-700 font-medium italic">"${item.example}"</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', cardHtml);
+            });
+        }
+
+        function handleCardClick(card) {
+            soundEffects.pop();
+            card.classList.toggle('flipped');
+        }
+
+        // --- STREAMING_CHUNK:Quiz Logic & Gamification ---
+        function initQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            combo = 0;
+            updateComboUI();
+            document.getElementById('quiz-container');
+            document.getElementById('result-screen').classList.add('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            answered = false;
+            const currentQ = quizData[currentQuestionIndex];
+            
+            // Progress Update
+            document.getElementById('question-counter').innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+            const progressPercent = ((currentQuestionIndex) / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+            document.getElementById('progress-emoji').style.left = `${Math.max(0, progressPercent - 5)}%`; // Keep emoji slightly left of edge
+            
+            // Difficulty Badge
+            const badge = document.getElementById('difficulty-badge');
+            if (currentQ.difficulty === 'Easy') badge.innerHTML = 'Level: Easy 🌱';
+            else if (currentQ.difficulty === 'Medium') badge.innerHTML = 'Level: Medium 🌊';
+            else badge.innerHTML = 'Level: Hard 🔥';
+
+            // Reset UI States
+            const fbArea = document.getElementById('feedback-area');
+            fbArea.classList.remove('opacity-100', 'translate-y-0');
+            fbArea.classList.add('opacity-0', 'translate-y-4', 'hidden');
+            document.getElementById('question-area').classList.remove('shake');
+
+            // Set text
+            document.getElementById('question-text').innerText = currentQ.question;
+
+            // Options
+            const optionsContainer = document.getElementById('options-area');
+            optionsContainer.innerHTML = '';
+            
+            currentQ.options.forEach((opt) => {
+                const btn = document.createElement('button');
+                // Cute 3D option button
+                btn.className = 'option-btn btn-3d w-full text-left px-6 py-4 rounded-2xl border-2 border-transparent bg-white shadow-3d hover:border-pink-300 transition-all font-bold text-lg text-textDark focus:outline-none capitalize flex items-center justify-between group';
+                
+                btn.innerHTML = `
+                    <span>${opt}</span>
+                    <span class="opacity-0 group-hover:opacity-100 transition-opacity text-pink-400 text-2xl">✨</span>
+                `;
+                btn.onclick = () => handleAnswer(opt, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function handleAnswer(selectedOpt, btnElement) {
+            if (answered) return;
+            answered = true;
+
+            const currentQ = quizData[currentQuestionIndex];
+            const isCorrect = selectedOpt === currentQ.correct;
+            const allBtns = document.querySelectorAll('.option-btn');
+
+            allBtns.forEach(b => {
+                b.disabled = true;
+                const textSpan = b.querySelector('span').innerText.toLowerCase();
+                
+                // Remove hover effects
+                b.classList.remove('hover:border-pink-300');
+                b.querySelector('span:nth-child(2)').classList.add('hidden'); // hide sparkle
+
+                if (textSpan === currentQ.correct.toLowerCase()) {
+                    // Highlight correct
+                    b.classList.add('bg-green-100', 'border-green-400', 'text-green-800');
+                    b.innerHTML = `<span>${b.querySelector('span').innerText}</span> <span class="text-2xl">✅</span>`;
+                } else if (b === btnElement && !isCorrect) {
+                    // Highlight incorrect
+                    b.classList.add('bg-red-100', 'border-red-400', 'text-red-800');
+                    b.innerHTML = `<span>${b.querySelector('span').innerText}</span> <span class="text-2xl">❌</span>`;
+                } else {
+                    // Fade out others
+                    b.classList.add('opacity-50', 'scale-95');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                combo++;
+                soundEffects.correct();
+                fireMiniConfetti();
+                updateComboUI();
+            } else {
+                combo = 0;
+                soundEffects.wrong();
+                updateComboUI();
+                document.getElementById('question-area').classList.add('shake');
+            }
+
+            showFeedback(isCorrect, currentQ.correct, currentQ.explanation);
+        }
+
+        // --- STREAMING_CHUNK:Feedback & Results UI ---
+        function updateComboUI() {
+            const badge = document.getElementById('combo-badge');
+            const count = document.getElementById('combo-count');
+            if(combo > 1) {
+                badge.classList.remove('hidden');
+                count.innerText = combo;
+                badge.classList.remove('pulse-combo');
+                void badge.offsetWidth; // trigger reflow
+                badge.classList.add('pulse-combo');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function fireMiniConfetti() {
+            const myCanvas = document.getElementById('quiz-confetti');
+            const myConfetti = confetti.create(myCanvas, { resize: true });
+            myConfetti({
+                particleCount: 60,
+                spread: 70,
+                origin: { y: 0.8 },
+                colors: ['#FF9A9E', '#A1C4FD', '#FDFBFB', '#A8E6CF']
+            });
+        }
+
+        function showFeedback(isCorrect, correctWord, explanation) {
+            const fbArea = document.getElementById('feedback-area');
+            const title = document.getElementById('feedback-title');
+            const icon = document.getElementById('feedback-emoji');
+            const expl = document.getElementById('feedback-explanation');
+            const nextBtn = document.getElementById('next-btn');
+
+            fbArea.classList.remove('hidden', 'bg-green-50', 'bg-red-50', 'border-green-200', 'border-red-200');
+            
+            if (isCorrect) {
+                fbArea.classList.add('bg-green-50', 'border-green-200');
+                icon.innerText = ['🎉', '🤩', '✨', '🔥'][Math.floor(Math.random() * 4)];
+                title.innerText = 'ยอดเยี่ยม! ตอบถูกต้อง';
+                title.className = 'font-bold text-2xl mb-2 text-green-600';
+            } else {
+                fbArea.classList.add('bg-red-50', 'border-red-200');
+                icon.innerText = ['🥺', '💦', 'Oops!', '🙈'][Math.floor(Math.random() * 4)];
+                title.innerText = `คำตอบที่ถูกต้องคือ: ${correctWord.charAt(0).toUpperCase() + correctWord.slice(1)}`;
+                title.className = 'font-bold text-2xl mb-2 text-red-500';
+            }
+
+            expl.innerHTML = `<span class="text-pink-500 font-bold">💡 คำอธิบาย:</span> ${explanation}`;
+
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.innerHTML = 'ดูคะแนนรวมเลย! 🏆';
+            } else {
+                nextBtn.innerHTML = 'ลุยข้อต่อไป! 🚀';
+            }
+
+            // Animate in
+            fbArea.classList.remove('hidden');
+            setTimeout(() => {
+                fbArea.classList.remove('opacity-0', 'translate-y-4');
+                fbArea.classList.add('opacity-100', 'translate-y-0');
+            }, 50);
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('section-quiz').classList.add('hidden');
+            const resultScreen = document.getElementById('result-screen');
+            resultScreen.classList.remove('hidden');
+            
+            document.getElementById('final-score').innerText = score;
+            
+            // Grand Confetti
+            soundEffects.win();
+            const endCanvas = document.getElementById('result-confetti');
+            const endConfetti = confetti.create(endCanvas, { resize: true });
+            
+            var duration = 3 * 1000;
+            var end = Date.now() + duration;
+
+            (function frame() {
+                endConfetti({
+                    particleCount: 5,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#FF9A9E', '#A1C4FD', '#E2D1F9']
+                });
+                endConfetti({
+                    particleCount: 5,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#FF9A9E', '#A1C4FD', '#E2D1F9']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+
+            // Grading & Message
+            let message = '';
+            const percentage = (score / quizData.length) * 100;
+            const gradeBadge = document.getElementById('grade-badge');
+            
+            if (percentage >= 90) {
+                gradeBadge.innerText = 'S';
+                gradeBadge.className = 'absolute -bottom-4 -right-4 w-16 h-16 rounded-full bg-gradient-to-br from-yellow-300 to-yellow-500 flex items-center justify-center text-4xl font-black text-white shadow-lg border-4 border-white transform rotate-12 z-30';
+                message = '🌟 สุดยอด! ระดับ Master ของแท้ เก่งบริบทและศัพท์ขั้นสูงมาก ปรบมือรัวๆ 👏👏👏';
+            } else if (percentage >= 70) {
+                gradeBadge.innerText = 'A';
+                gradeBadge.className = 'absolute -bottom-4 -right-4 w-16 h-16 rounded-full bg-gradient-to-br from-green-400 to-green-500 flex items-center justify-center text-3xl font-bold text-white shadow-lg border-4 border-white transform rotate-12 z-30';
+                message = '🎉 เก่งมากๆ! พื้นฐานแน่นและวิเคราะห์บริบทได้ดี พลาดอีกแค่นิดเดียว';
+            } else if (percentage >= 50) {
+                gradeBadge.innerText = 'B';
+                gradeBadge.className = 'absolute -bottom-4 -right-4 w-16 h-16 rounded-full bg-gradient-to-br from-blue-400 to-blue-500 flex items-center justify-center text-3xl font-bold text-white shadow-lg border-4 border-white transform -rotate-12 z-30';
+                message = '👍 ทำได้ดี! อาจจะโดนโจทย์หลอกไปบ้าง ลองกลับไปอ่านคำใบ้ที่เฉลยดูนะ จะแม่นขึ้นแน่นอน';
+            } else {
+                gradeBadge.innerText = 'C';
+                gradeBadge.className = 'absolute -bottom-4 -right-4 w-16 h-16 rounded-full bg-gradient-to-br from-orange-400 to-red-400 flex items-center justify-center text-3xl font-bold text-white shadow-lg border-4 border-white transform -rotate-12 z-30';
+                message = '💪 สู้ๆ! ศัพท์เซ็ตนี้ถือว่าท้าทายมาก ลองแวะไปเปิดการ์ดทบทวนบ่อยๆ แล้วกลับมาแก้มือใหม่ได้เสมอ';
+            }
+            
+            document.getElementById('result-message').innerText = message;
+        }
+
+        function restartQuiz() {
+            soundEffects.click();
+            document.getElementById('result-screen').classList.add('hidden');
+            switchTab('quiz'); // re-init logic is handled there
+            initQuiz();
+        }
+
+    </script>
+</body>
+</html>
